@@ -1,182 +1,121 @@
 # SoulNode
 
-**SoulNode** SoulNode is a Cardano-based trust layer that uses attestations to verify actions and soul points to measure user reputation. Together, they create a framework for socially impactful governance where active participants, not just wealthy stakers, shape the ecosystem.
+SoulNode is a Cardano-based trust layer that uses attestations to verify actions and Soul Points to measure user reputation. Together, they create a framework for socially impactful governance where active participants, not only large stakers, shape the ecosystem.
 
-Attestations → Proof of engagement, tied to wallet actions.
+- **Attestations:** proof of engagement, tied to wallet actions.
+- **Soul Points:** a non-monetary, NFT-based incentive system representing reputation.
+- **Trust layer:** endorsed by attestations, secured by Cardano, transparent by design.
+- **Governance model:** attestations (engagement) plus Soul Points (reputation) form a decentralized governance framework.
 
-Soul Points → A non-monetary NFT-based incentive system representing reputation.
+The aim is that every participant, whether developer, staker or user, can gain influence through engagement with the ecosystem rather than through the size of their holdings.
 
-Trust Layer → Endorsed by attestations, secured by Cardano, transparent by design.
+## Project status
 
-Governance Model → Attestations (engagement) + Soul Points (reputation) = decentralized governance framework.
+SoulNode is currently a **front-end prototype**.
 
-This ensures every participant, whether developer, staker, or user, has a chance at influence and governance not as a function of their resource but rather that of their engagement with the ecosystem.
+- Wallet connection works through Mesh SDK (Eternl only), including address and ADA balance.
+- All other data on screen (attestations, Soul Points, profiles, search results, social connections) is sample data defined in the components.
+- The wallet page creates a simulated attestation ten seconds after connecting. Attestations are held in memory and are lost on page refresh.
+- Profile saving and image upload are not implemented.
+- There is no backend, database or chain indexer.
+- `aiken/TransactionValidator.aiken` is a pseudocode outline of the attestation fields. It is not valid Aiken and is not compiled.
 
-## 🚧 Project Status
+## Tech stack
 
-This is an early-stage **frontend-only implementation** of the SoulNode landing page and marketing interface. 
-The backend and smart contract integrations are reserved for later stages post-hackathon MVP delivery.
+- **Framework:** Next.js 15 (App Router), React 18, TypeScript
+- **Styling:** Tailwind CSS 3
+- **Cardano wallet:** Mesh SDK (`@meshsdk/core`, `@meshsdk/react`)
+- **Animation:** Framer Motion, canvas particle effects
 
-> ✅ UI components: Hero, Features, Use Cases, Value Propositions, CTA, Footer
-> 
->  Transaction, wallet and token logic
-> 
-> 🛠️ Built for scalability — componentized and tailwind-first
+## Getting started
 
----
-
-## 🎯 Vision
-
-SoulNode exists to redefine governance in decentralized ecosystems. Instead of wealth dictating influence, we propose a balance of commitment, reputation, and engagement. In a world where proof-of-stake gives voting power to those holding the most resources, SoulNode introduces a trust layer built on attestations and reputation-driven soul points.
-
-Here, governance is no longer a measure of your stake size — it’s a measure of your contribution, visibility, and dedication to the Cardano ecosystem.
-
----
-
-## 🧱 Tech Stack (Phase 1)
-
-- **Frontend Framework**: Next.js
-- **Styling**: Tailwind CSS
-- **Bundler**: Vite
-- **Component Structure**: TypeScript (for scalability)
-- **Animations**: Framer Motion *(planned)*
-- **State Management**: Minimal local state; context API later
-
----
-
-## 📦 File Structure
+Requires Node.js 18.18 or later.
 
 ```bash
-apps/
-└── soulnode/
-    ├── public/            # Static assets
-    ├── src/
-    │   ├── assets/        # Logos, images
-    │   ├── components/    # Reusable UI blocks
-    │   ├── pages/         # Landing page entry
-    │   ├── App.jsx        # Main app shell
-    │   └── main.jsx       # Entry point
-    ├── index.html
-    ├── tailwind.config.js
-    ├── vite.config.js
-    └── package.json
+npm ci
+npm run dev      # development server with Turbopack
+npm run build    # production build (includes lint and type checks)
+npm run start    # serve the production build
 ```
 
----
+## Project structure
 
-## 🧪 Features 
+```text
+app/
+├── page.tsx              # Landing page
+├── layout.tsx            # Root layout
+├── components/           # Landing sections, navbar, wallet status, attestation cards
+├── context/              # AttestationContext (in-memory attestation store)
+├── wallet-connect/       # Cardano wallet connection
+├── attestations/         # On-chain activity feed (sample data)
+├── attestations-feed/    # Attestations from the in-memory store
+├── soul-points/          # Soul Points overview (sample data)
+├── portfolio-setup/      # Profile form (save not implemented)
+├── portfolio-view/       # Profile view (sample data)
+├── social-connect/       # Social connections (sample data)
+├── search-discover/      # User search (sample data)
+└── settings/             # Settings form
+components/ui/            # Shared UI primitives
+aiken/                    # Validator outline (pseudocode)
+```
 
+## How it is intended to work
 
- The following are the features  that are currently live in the app:
-Attestation Cards → Blue-themed digital proof-of-engagement cards generated after actions (staking, minting, etc.).
+1. **Connect wallet:** users onboard with a Cardano wallet.
+2. **Set up profile:** identity creation anchors all activity.
+3. **Engage:** actions such as staking, minting or governance votes trigger attestations.
+4. **Attestation cards:** generated as proof, containing wallet and activity metadata.
+5. **Soul Points:** issued as reputation rewards and shown on attestation cards.
+6. **Track growth:** users view accumulated points and attestations over time.
+7. **Governance participation:** reputation and engagement, not only financial stake, define influence.
 
-Soul Points → Reputation NFTs that grow with user activity and unlock governance weight.
+## Development roadmap
 
-Social Connect → Network layer for users to interact, verify, and build reputation together.
+**Phase 1: Development and testing**
+- Define the attestation schema, issuer model and Soul Points formula
+- Core UI/UX flow with attestation cards
+- Wallet connection
 
-Profile System → Users create identities that anchor attestations and Soul Points.
+**Phase 2: Beta and testnet**
+- Implement and deploy Aiken validators on Cardano testnet
+- Backend and chain indexing for attestation triggers
+- Feedback and refinement cycle
 
-Governance Layer → Influence in the ecosystem is earned through activity, not just stake.
+**Phase 3: Social awareness and adoption**
+- Community onboarding
+- Mobile and desktop formats
+- Governance model testing with live users
 
----
+**Phase 4: Production and scale**
+- Launch on Cardano mainnet
+- Expand features beyond the MVP
+- Developer integrations and extended governance modules
 
-## 🛣️ Next Steps
+## Design notes
 
-- [ ] Polish copywriting and marketing tone
-- [ ] Mobile responsiveness and testing
-- [ ] Push to live preview (e.g., Vercel or Netlify)
+- Backend is expected to use Supabase or Firebase.
+- The smart contract layer is planned in Aiken.
+- Identity tokens are planned around the CIP-68 metadata standard.
+- Wallet authentication is planned through Mesh (CIP-30 wallets).
+- Presentation: https://gamma.app/docs/SoulNode-bw3eywget3am540
 
+## Contributing
 
-##  How It Works
+SoulNode is open to developers, designers and researchers who want to help shape this governance framework:
 
-Connect Wallet → Users onboard with Cardano wallets.
+- **Smart contracts:** design and implement the Aiken validators.
+- **Front end:** strengthen the Next.js and Mesh integration.
+- **Research:** governance modelling and sybil resistance.
 
-Set Up Profile → Identity creation anchors all activity.
+To get involved, contact [@smurftyy](https://github.com/smurftyy) on GitHub.
 
-Engage → Actions like staking, minting, or other ecosystem contributions trigger attestations.
+## License
 
-Attestation Cards → Generated instantly as proof, containing key wallet + activity metadata.
+MIT.
 
-Soul Points → Issued as reputation rewards; displayed on attestation cards.
+## Acknowledgements
 
-Track Growth → Users can view accumulated points and attestations over time.
-
-Governance Participation → Reputation + engagement, not just financial stake, defines influence.
-
----
-
-## 🔗 Contributing
-
-This is a **solo dev sprint** for now. Contributions are closed until MVP is stable. If you’re interested in contributing later (design, contracts, frontend, copy), ping `@xanesfkasmurftyy` on GitHub.
-SoulNode is open to developers, designers, and researchers who want to help shape this new governance framework.
-
-Smart Contracts → Extend or refine Aiken-based contracts.
-
-Frontend → Strengthen Next.js + Mesh.js integration.
-
-Research → Collaborate on governance modeling and scaling.
-
-For now, the project is built solo, but contributions are welcome. The goal is to bridge the skill and vision gap by inviting aligned developers and thinkers to join.
-
----
-## Development Roadmap
-
-Phase 1 – Development & Testing
-
-Build SoulPoint distribution algorithm
-
-Core UI/UX flow with attestation cards
-
-Wallet connect integration
-
-Phase 2 – Beta & Testnet
-
-Deploy contracts on Cardano testnet
-
-Expand attestation triggers
-
-Feedback and refinement cycle
-
-Phase 3 – Social Awareness & Adoption
-
-Community onboarding campaign
-
-Extend for mobile and desktop formats
-
-Governance model testing with live users
-
-Phase 4 – Production & Scale
-
-Launch on Cardano mainnet
-
-Expand SoulNode features beyond MVP
-
-Support for developer integrations and extended governance modules
-
-
-## 📜 License
-
-MIT — open-source and remixable. Build something original.
-
----
-
-## 🙏 Acknowledgements
-
-Thanks to:
-- Mesh.js and Cardano Dev Community (future integrations)
-- Tailwind Labs for elegant utility-first styling
-- YouTube + sleepless nights
--Gimbalabs Africa initiative
--Next.js 
----
-
-## 🧠 Notes 
-
-- Backend will likely use Supabase or Firebase for quickstart
-- Smart contract layer may be built in Aiken (Cardano)
-- Token logic may use CIP-68 metadata standard
-- Auth system could integrate Lucid/Mesh + wallet SSO
-- Whitepaper and Demo vid in a bit 
-- Presentation link ; https://gamma.app/docs/SoulNode-bw3eywget3am540.
-
-For now: **keep it clean, sharp, and componentized**.
+- Mesh.js and the Cardano developer community
+- Gimbalabs Africa initiative
+- Tailwind Labs
+- Next.js
