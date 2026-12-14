@@ -25,14 +25,14 @@ const Particles: React.FC = () => {
     particles.current = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       // Random position inside circle
-      let angle = Math.random() * 2 * Math.PI;
-      let radius = Math.random() * CIRCLE_RADIUS;
-      let x = width / 2 + radius * Math.cos(angle);
-      let y = height / 2 + radius * Math.sin(angle);
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = Math.random() * CIRCLE_RADIUS;
+      const x = width / 2 + radius * Math.cos(angle);
+      const y = height / 2 + radius * Math.sin(angle);
 
       // Velocity for haphazard movement
-      let vx = (Math.random() - 0.5) * 0.6;
-      let vy = (Math.random() - 0.5) * 0.6;
+      const vx = (Math.random() - 0.5) * 0.6;
+      const vy = (Math.random() - 0.5) * 0.6;
 
       particles.current.push({ x, y, vx, vy, size: 2, baseX: x, baseY: y });
     }
@@ -55,12 +55,12 @@ const Particles: React.FC = () => {
       p.y += p.vy;
 
       // Bounce inside circle boundary
-      let dx = p.x - width / 2;
-      let dy = p.y - height / 2;
-      let dist = Math.sqrt(dx * dx + dy * dy);
+      const dx = p.x - width / 2;
+      const dy = p.y - height / 2;
+      const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist > CIRCLE_RADIUS) {
         // Reflect velocity vector
-        let angle = Math.atan2(dy, dx);
+        const angle = Math.atan2(dy, dx);
         p.x = width / 2 + CIRCLE_RADIUS * Math.cos(angle);
         p.y = height / 2 + CIRCLE_RADIUS * Math.sin(angle);
         p.vx = -p.vx;
@@ -69,15 +69,15 @@ const Particles: React.FC = () => {
 
       // Mouse ripple effect
       if (mouse.current.isInside) {
-        let mx = mouse.current.x;
-        let my = mouse.current.y;
-        let dxm = p.x - mx;
-        let dym = p.y - my;
-        let distMouse = Math.sqrt(dxm * dxm + dym * dym);
+        const mx = mouse.current.x;
+        const my = mouse.current.y;
+        const dxm = p.x - mx;
+        const dym = p.y - my;
+        const distMouse = Math.sqrt(dxm * dxm + dym * dym);
         if (distMouse < mouse.current.radius) {
           // Calculate ripple force
-          let force = (mouse.current.radius - distMouse) / mouse.current.radius;
-          let angle = Math.atan2(dym, dxm);
+          const force = (mouse.current.radius - distMouse) / mouse.current.radius;
+          const angle = Math.atan2(dym, dxm);
           p.vx += force * Math.cos(angle) * 0.5;
           p.vy += force * Math.sin(angle) * 0.5;
         }
@@ -104,8 +104,8 @@ const Particles: React.FC = () => {
     if (!ctx) return;
 
     let animationFrameId: number;
-    let width = canvas.clientWidth * window.devicePixelRatio;
-    let height = canvas.clientHeight * window.devicePixelRatio;
+    const width = canvas.clientWidth * window.devicePixelRatio;
+    const height = canvas.clientHeight * window.devicePixelRatio;
     canvas.width = width;
     canvas.height = height;
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);

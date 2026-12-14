@@ -23,10 +23,10 @@ const ParticleSystem: React.FC = () => {
   const initParticles = (width: number, height: number) => {
     particles.current = [];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      let x = Math.random() * width;
-      let y = Math.random() * height;
-      let vx = (Math.random() - 0.5) * 0.3; // Reduced velocity magnitude
-      let vy = (Math.random() - 0.5) * 0.3;
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const vx = (Math.random() - 0.5) * 0.3; // Reduced velocity magnitude
+      const vy = (Math.random() - 0.5) * 0.3;
 
       particles.current.push({ x, y, vx, vy, size: Math.random() * 1.5 + 0.5, baseX: x, baseY: y });
     }
@@ -49,11 +49,11 @@ const ParticleSystem: React.FC = () => {
 
       // Mouse interaction
       if (mouse.current.isInside) {
-        let dx = p.x - mouse.current.x;
-        let dy = p.y - mouse.current.y;
-        let dist = Math.sqrt(dx * dx + dy * dy);
+        const dx = p.x - mouse.current.x;
+        const dy = p.y - mouse.current.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < mouse.current.radius) {
-          let force = (mouse.current.radius - dist) / mouse.current.radius;
+          const force = (mouse.current.radius - dist) / mouse.current.radius;
           p.vx += force * (dx / dist) * 0.05; // Reduced force multiplier
           p.vy += force * (dy / dist) * 0.05;
         }
@@ -79,10 +79,10 @@ const ParticleSystem: React.FC = () => {
       if (connectionsDrawn >= maxConnections) return;
       for (let j = i + 1; j < particles.current.length; j++) {
         if (connectionsDrawn >= maxConnections) break;
-        let p2 = particles.current[j];
-        let dx = p1.x - p2.x;
-        let dy = p1.y - p2.y;
-        let dist = Math.sqrt(dx * dx + dy * dy);
+        const p2 = particles.current[j];
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 80) { // Reduced connection distance
           ctx.beginPath();
           ctx.strokeStyle = `rgba(59, 130, 246, ${0.15 * (1 - dist / 80)})`;
