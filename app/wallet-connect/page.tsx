@@ -6,7 +6,6 @@ import WalletStatus from '../components/WalletStatus';
 import { useNetwork } from '@meshsdk/react';
 import { BrowserWallet } from '@meshsdk/core';
 import { useAttestations, Attestation } from '../context/AttestationContext';
-import AttestationCard from '../components/AttestationCard';
 
 interface Asset {
   unit: string;
@@ -236,10 +235,6 @@ export default function WalletConnectPage() {
           )}
         </div>
       </main>
-
-      
-        /
-      
     </>
   );
 }

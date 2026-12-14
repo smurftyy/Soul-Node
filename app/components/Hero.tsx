@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ParticleSystem } from "./ParticleSystem";
 import { Button } from "../../components/ui/button";
-import { ArrowRight, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import { useWallet } from "@meshsdk/react";
 import { BrowserWallet } from "@meshsdk/core";
 import { useRouter } from "next/navigation";

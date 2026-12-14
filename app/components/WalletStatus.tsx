@@ -1,8 +1,10 @@
 'use client';
 
-import { useWallet } from '@meshsdk/react';
+import { useNetwork, useWallet } from '@meshsdk/react';
+
 const WalletStatus = () => {
   const { connected, disconnect, wallet } = useWallet();
+  const network = useNetwork();
 
   if (!connected) {
     return null; // Don't show anything if wallet is not connected
@@ -36,7 +38,9 @@ const WalletStatus = () => {
         
         <div className="flex justify-between">
           <span className="text-slate-300">Network:</span>
-          <span className="text-blue-400">Cardano Mainnet</span>
+          <span className="text-blue-400">
+            {network === undefined ? 'Unknown' : network === 1 ? 'Cardano Mainnet' : 'Cardano Testnet'}
+          </span>
         </div>
       </div>
     </div>
