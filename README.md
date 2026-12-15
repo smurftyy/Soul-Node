@@ -1,121 +1,78 @@
 # SoulNode
 
-SoulNode is a Cardano-based trust layer that uses attestations to verify actions and Soul Points to measure user reputation. Together, they create a framework for socially impactful governance where active participants, not only large stakers, shape the ecosystem.
+SoulNode is a participation-based reputation layer for Cardano. Verified activity, such as governance votes, merged pull requests, workshops and stake pool operation, is recorded as signed attestations. Attestations are converted into Soul Points, and Soul Points determine voting weight in community polls. Influence therefore follows participation rather than the size of a holding.
 
-- **Attestations:** proof of engagement, tied to wallet actions.
-- **Soul Points:** a non-monetary, NFT-based incentive system representing reputation.
-- **Trust layer:** endorsed by attestations, secured by Cardano, transparent by design.
-- **Governance model:** attestations (engagement) plus Soul Points (reputation) form a decentralized governance framework.
+This branch (`v2`) is a ground-up rebuild. The original prototype remains on `main`.
 
-The aim is that every participant, whether developer, staker or user, can gain influence through engagement with the ecosystem rather than through the size of their holdings.
+## Status
 
-## Project status
+Version 2 is at the scaffold stage.
 
-SoulNode is currently a **front-end prototype**.
+| Component | State |
+| --- | --- |
+| Scoring model (`src/lib/scoring`) | Implemented and tested against the worked examples in `docs/spec.md`. |
+| Attestation hashing and Merkle proofs (`src/lib/attestation`) | Implemented and tested. Shares a test vector with the on-chain library. |
+| Soul token validators (`contracts/`) | Implemented in Aiken with unit tests. Not yet deployed to any network. |
+| Web application (`src/app`) | Profile, explorer and onboarding screens render sample data computed by the real scorer. Polls and the issuer console are placeholders. |
+| Indexer, issuer signing and batch anchoring | Not started. |
 
-- Wallet connection works through Mesh SDK (Eternl only), including address and ADA balance.
-- All other data on screen (attestations, Soul Points, profiles, search results, social connections) is sample data defined in the components.
-- The wallet page creates a simulated attestation ten seconds after connecting. Attestations are held in memory and are lost on page refresh.
-- Profile saving and image upload are not implemented.
-- There is no backend, database or chain indexer.
-- `aiken/TransactionValidator.aiken` is a pseudocode outline of the attestation fields. It is not valid Aiken and is not compiled.
+## Design summary
 
-## Tech stack
+- **Attestations** are signed off-chain by issuers and collected into batches. Each batch's Merkle root is written to Cardano transaction metadata by the issuer, and the batch file is pinned to IPFS.
+- **Soul Points** are computed off-chain from attestations. Points decay with a per-category half-life, repeated attestations from one issuer are discounted, and activity across several categories earns a breadth bonus. See `docs/spec.md`.
+- **Voting weight** is the square root of Soul Points and applies only to souls that have passed the personhood check (three vouches from verified souls).
+- **The soul token** is a CIP-68 pair (reference token, label 100, and user token, label 222) locked at a validator that permits only a return to the same owner or a burn. It cannot be transferred. Each user pays the fee and minimum ADA deposit for their own mint.
+- **Polls** are tallied in two chambers, by Soul Points and by ADA stake, and both results are published.
 
-- **Framework:** Next.js 15 (App Router), React 18, TypeScript
-- **Styling:** Tailwind CSS 3
-- **Cardano wallet:** Mesh SDK (`@meshsdk/core`, `@meshsdk/react`)
-- **Animation:** Framer Motion, canvas particle effects
+Decisions taken for this version are recorded in `docs/decisions.md`.
+
+## Technology
+
+| Area | Choice | Version |
+| --- | --- | --- |
+| Web framework | Next.js (App Router), React | 16.5.1, 19.3.1 |
+| Cardano library | Mesh SDK (`@meshsdk/core`) | 2.0.1 |
+| Chain data | Koios, via Mesh `KoiosProvider` | API key required |
+| Smart contracts | Aiken, Plutus V3, stdlib | 1.1.24, v3.1.0 |
+| Hashing | `@noble/hashes` (BLAKE2b-256) | 2.5.0 |
+| Tests | Vitest | 5.1.2 |
+| Typeface | Geist and Geist Mono | 1.10.0 |
+
+Blockfrost is not used: it closes its preprod network on 30 December 2026 and mainnet on 31 January 2027.
 
 ## Getting started
 
-Requires Node.js 18.18 or later.
+Requires Node.js 20.9 or later.
 
 ```bash
+cp .env.example .env.local   # add a Koios API key when chain reads are needed
 npm ci
-npm run dev      # development server with Turbopack
-npm run build    # production build (includes lint and type checks)
-npm run start    # serve the production build
+npm run dev
 ```
 
-## Project structure
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Production build, including type checks. |
+| `npm test` | Unit tests for the scorer and Merkle library. |
+| `npm run typecheck` | TypeScript only. |
+| `npm run test:contracts` | Aiken unit tests (requires the Aiken CLI, v1.1.24). |
+| `npm run build:contracts` | Compiles the validators to `contracts/plutus.json`. |
 
-```text
-app/
-├── page.tsx              # Landing page
-├── layout.tsx            # Root layout
-├── components/           # Landing sections, navbar, wallet status, attestation cards
-├── context/              # AttestationContext (in-memory attestation store)
-├── wallet-connect/       # Cardano wallet connection
-├── attestations/         # On-chain activity feed (sample data)
-├── attestations-feed/    # Attestations from the in-memory store
-├── soul-points/          # Soul Points overview (sample data)
-├── portfolio-setup/      # Profile form (save not implemented)
-├── portfolio-view/       # Profile view (sample data)
-├── social-connect/       # Social connections (sample data)
-├── search-discover/      # User search (sample data)
-└── settings/             # Settings form
-components/ui/            # Shared UI primitives
-aiken/                    # Validator outline (pseudocode)
+The Aiken CLI can be run without a global install as `npx @aiken-lang/aiken@1.1.24`.
+
+## Repository layout
+
+```
+contracts/            Aiken project: soul token validators and Merkle helpers
+docs/                 Scoring specification and design decisions
+src/app/              Next.js routes
+src/components/       Interface components, including the soul seal
+src/fixtures/         Sample souls used until the indexer is available
+src/lib/scoring/      Scoring model
+src/lib/attestation/  Canonical JSON, Merkle trees and attestation types
+src/lib/chain/        Koios provider configuration
 ```
 
-## How it is intended to work
+## Licence
 
-1. **Connect wallet:** users onboard with a Cardano wallet.
-2. **Set up profile:** identity creation anchors all activity.
-3. **Engage:** actions such as staking, minting or governance votes trigger attestations.
-4. **Attestation cards:** generated as proof, containing wallet and activity metadata.
-5. **Soul Points:** issued as reputation rewards and shown on attestation cards.
-6. **Track growth:** users view accumulated points and attestations over time.
-7. **Governance participation:** reputation and engagement, not only financial stake, define influence.
-
-## Development roadmap
-
-**Phase 1: Development and testing**
-- Define the attestation schema, issuer model and Soul Points formula
-- Core UI/UX flow with attestation cards
-- Wallet connection
-
-**Phase 2: Beta and testnet**
-- Implement and deploy Aiken validators on Cardano testnet
-- Backend and chain indexing for attestation triggers
-- Feedback and refinement cycle
-
-**Phase 3: Social awareness and adoption**
-- Community onboarding
-- Mobile and desktop formats
-- Governance model testing with live users
-
-**Phase 4: Production and scale**
-- Launch on Cardano mainnet
-- Expand features beyond the MVP
-- Developer integrations and extended governance modules
-
-## Design notes
-
-- Backend is expected to use Supabase or Firebase.
-- The smart contract layer is planned in Aiken.
-- Identity tokens are planned around the CIP-68 metadata standard.
-- Wallet authentication is planned through Mesh (CIP-30 wallets).
-- Presentation: https://gamma.app/docs/SoulNode-bw3eywget3am540
-
-## Contributing
-
-SoulNode is open to developers, designers and researchers who want to help shape this governance framework:
-
-- **Smart contracts:** design and implement the Aiken validators.
-- **Front end:** strengthen the Next.js and Mesh integration.
-- **Research:** governance modelling and sybil resistance.
-
-To get involved, contact [@smurftyy](https://github.com/smurftyy) on GitHub.
-
-## License
-
-MIT.
-
-## Acknowledgements
-
-- Mesh.js and the Cardano developer community
-- Gimbalabs Africa initiative
-- Tailwind Labs
-- Next.js
+Apache-2.0.

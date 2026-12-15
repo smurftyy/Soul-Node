@@ -1,34 +1,35 @@
 {
   "name": "soulnode",
-  "version": "0.1.0",
+  "version": "2.0.0-alpha.0",
   "private": true,
+  "description": "Participation-based reputation for Cardano.",
+  "license": "Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:contracts": "cd contracts && aiken check",
+    "build:contracts": "cd contracts && aiken build"
   },
   "dependencies": {
-    "@meshsdk/core": "^1.9.0-beta.77",
-    "@meshsdk/react": "^1.9.0-beta.77",
-    "framer-motion": "^12.23.22",
-    "lucide-react": "^0.544.0",
-    "next": "15.4.6",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-intersection-observer": "^9.16.0"
+    "@meshsdk/core": "2.0.1",
+    "@noble/hashes": "2.5.0",
+    "geist": "1.10.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "autoprefixer": "^10.4.21",
-    "eslint": "^9",
-    "eslint-config-next": "15.4.6",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }
